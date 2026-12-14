@@ -12,11 +12,6 @@ export interface Place {
 /** What a place's details may hold. Any of it can be missing. */
 export interface PlaceDetails {
   readonly address?: string
-  readonly hours?: string
-  /** User rating, 0 to 5. */
-  readonly rating?: number
-  /** Price, 1 (cheap) to 4 (expensive). */
-  readonly price?: number
   readonly website?: string
 }
 
@@ -35,12 +30,14 @@ interface TestPlace extends Place {
 /** Fictional places for test mode, so tests and screenshots never call the Places service. */
 export const TEST_PLACES = testPlaces as readonly TestPlace[]
 
-export function formatRating(rating: number): string {
-  return `${rating.toFixed(1)} out of 5`
-}
-
-export function formatPrice(price: number): string {
-  return '$'.repeat(Math.min(Math.max(Math.round(price), 1), 4))
+/** The URL if it's an http or https link, so a website can never be a javascript: or data: link. */
+export function webLink(url: string): URL | undefined {
+  try {
+    const link = new URL(url)
+    return link.protocol === 'http:' || link.protocol === 'https:' ? link : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** The Places service's result for a nearby search, reduced to what the app shows. */
@@ -69,8 +66,6 @@ export interface RawPlaceDetails {
     readonly region?: string | null
     readonly postcode?: string | number | null
   } | null
-  readonly hours?: { readonly openingText?: string | null } | null
-  readonly rating?: { readonly user?: number | null; readonly price?: number | null } | null
   readonly contactInfo?: { readonly website?: string | null } | null
 }
 
@@ -79,14 +74,11 @@ function present<T>(value: T | null | undefined): value is T {
 }
 
 export function toPlaceDetails(raw: RawPlaceDetails): PlaceDetails {
-  const { address, hours, rating, contactInfo } = raw
+  const { address, contactInfo } = raw
   const regionAndPostcode = [address?.region, address?.postcode].filter(present).join(' ')
   const formatted = [address?.streetAddress, address?.locality, regionAndPostcode].filter(present).join(', ')
   return {
     ...(formatted && { address: formatted }),
-    ...(present(hours?.openingText) && { hours: hours.openingText }),
-    ...(typeof rating?.user === 'number' && { rating: rating.user }),
-    ...(typeof rating?.price === 'number' && { price: rating.price }),
     ...(present(contactInfo?.website) && { website: contactInfo.website }),
   }
 }

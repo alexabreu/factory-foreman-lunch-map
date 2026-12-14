@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPrice, formatRating, TEST_PLACES, toPlace, toPlaceDetails } from './data'
+import { TEST_PLACES, toPlace, toPlaceDetails, webLink } from './data'
 
 describe('toPlace', () => {
   it('keeps the id, name, first category and location', () => {
@@ -19,45 +19,36 @@ describe('toPlace', () => {
 })
 
 describe('toPlaceDetails', () => {
-  it('formats the address and keeps hours, rating, price and website', () => {
+  it('formats the address and keeps the website', () => {
     expect(
       toPlaceDetails({
         address: { streetAddress: '1 Main St', locality: 'Portland', region: 'ME', postcode: '04101' },
-        hours: { openingText: 'Mon-Fri 8:00-17:00' },
-        rating: { user: 4.2, price: 2 },
         contactInfo: { website: 'https://example.com' },
       }),
-    ).toEqual({
-      address: '1 Main St, Portland, ME 04101',
-      hours: 'Mon-Fri 8:00-17:00',
-      rating: 4.2,
-      price: 2,
-      website: 'https://example.com',
-    })
+    ).toEqual({ address: '1 Main St, Portland, ME 04101', website: 'https://example.com' })
   })
 
   it('leaves out what the service returns as null or empty', () => {
     expect(
       toPlaceDetails({
         address: { streetAddress: '1 Main St', locality: null, region: '', postcode: null },
-        hours: null,
-        rating: { user: null, price: null },
-        contactInfo: {},
+        contactInfo: { website: null },
       }),
     ).toEqual({ address: '1 Main St' })
     expect(toPlaceDetails({})).toEqual({})
   })
 })
 
-describe('formatting', () => {
-  it('shows a rating out of 5', () => {
-    expect(formatRating(4.25)).toBe('4.3 out of 5')
+describe('webLink', () => {
+  it('allows http and https links', () => {
+    expect(webLink('https://example.com/a')?.href).toBe('https://example.com/a')
+    expect(webLink('http://example.com')?.host).toBe('example.com')
   })
 
-  it('shows price as 1 to 4 dollar signs', () => {
-    expect(formatPrice(1)).toBe('$')
-    expect(formatPrice(3)).toBe('$$$')
-    expect(formatPrice(7)).toBe('$$$$')
+  it('refuses other schemes and text that is not a URL', () => {
+    expect(webLink('javascript:alert(1)')).toBeUndefined()
+    expect(webLink('data:text/html,hi')).toBeUndefined()
+    expect(webLink('example.com')).toBeUndefined()
   })
 })
 

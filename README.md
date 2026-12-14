@@ -8,8 +8,8 @@ for [factory-foreman](https://github.com/alexabreu/factory-foreman): deliberatel
 
 - Live places from the [ArcGIS Places service](https://developers.arcgis.com/rest/places/): restaurants, cafes,
   bars and more within about a mile (1,600 m) of the office, the nearest 40.
-- Click a place in the list or on the map to select it, zoom to it and see its details: category, address, hours,
-  rating, price and website, whichever the service has.
+- Click a place in the list or on the map to select it, zoom to it and see its category, address and website,
+  whichever the service has.
 - Sign in with your ArcGIS account. The basemap and the places load under your account. No API key.
 
 Built with Vite, TypeScript, the [ArcGIS Maps SDK for JavaScript](https://developers.arcgis.com/javascript/latest/)
@@ -26,15 +26,23 @@ Places come from the ArcGIS Places service, which needs two things from the acco
   missing, the list says so, names the privilege and makes no Places requests. Ask your organization's
   administrator to add it to your role in the portal's member role settings.
 
-**Places requests are billed.** Each sign-in runs up to 2 place searches (20 places each), and each place you
-select runs 1 place-details request. At the [Location Platform prices](https://location.arcgis.com/pricing/),
+**Places requests are billed.** Each page load runs up to 2 place searches (20 places each), and the first time
+you select a place in that page, it runs 1 place-details request; selecting it again reuses the answer. At the [Location Platform prices](https://location.arcgis.com/pricing/),
 after the free allowance (500 searches and 100 places per attribute group), searches cost $8 per 1,000 and
-details cost $0.10 (address) plus $0.13 (hours, rating, price, website) per 1,000 places. A session that selects
+details cost $0.10 (address) plus $0.13 (website) per 1,000 places. A session that selects
 ten places costs about 2 US cents. Test mode makes no Places requests.
 
 Esri's terms don't allow storing places, so the app keeps them in memory only and fetches them again on each
-visit. The Places service currently returns no hours or ratings ([docs](https://developers.arcgis.com/rest/places/)),
-so those rows appear only when it does.
+page load. It doesn't ask for opening hours or ratings: the Places service returns them empty for now
+([docs](https://developers.arcgis.com/rest/places/)).
+
+**For the starter issues.** Walk-time areas (issue 1) and walking routes (issues 2 and 5) use Esri's routing
+service with the same sign-in, and need two more privileges on your account:
+`premium:user:networkanalysis:servicearea` for service areas and `premium:user:networkanalysis:routing` for routes
+([Location Platform privileges](https://developers.arcgis.com/documentation/security-and-authentication/reference/privileges/location-platform/)).
+At the [Location Platform prices](https://location.arcgis.com/pricing/), routes are free for the first 20,000 then
+$0.50 per 1,000, and service areas are free for the first 5,000 then $50 per 1,000, so walk-time areas are worth
+computing once per page load, not on every change.
 
 ## Set up in 10 minutes
 
@@ -115,6 +123,7 @@ allow the app, then sends you back. Your name shows in the header, the basemap l
 | `pnpm dev` stops with "Port 5173 is already in use" | Another dev server holds 5173; the app won't move to a port you haven't registered | Stop the other server, or run `pnpm dev --port 5174`, which you registered in step 4 |
 | The list says "Sign-in isn't set up" | No Client ID was found when the dev server started | Fill in `.env.local` (step 4.9), then stop and restart `pnpm dev` |
 | No places are shown, and the list asks you to sign in | Places load only for a signed-in user | Click **Sign in** |
+| The list says "No places found within about a mile of the office" | The Places service found no places in the Dining and Drinking category within 1,600 m | Nothing is wrong with the app; reload later. If you changed the office or the radius in the code, check them |
 | The list says your account "can't use the Places service" and names `premium:user:places` | The account you signed in with lacks the Places privilege, or isn't a Location Platform account | Sign out and sign in with a Location Platform account, or ask your administrator to add the privilege to your role |
 | The list says "Couldn't load places" | The Places service refused the request or couldn't be reached; the message has its reason | Check your connection and the message; if it mentions your sign-in, sign out and sign in again |
 | The header says "Couldn't load your ArcGIS account. Sign in again." | You signed in, but the portal didn't return your account, so the app signed you out | Check `VITE_ARCGIS_PORTAL_URL`, then sign in again |
@@ -126,7 +135,7 @@ allow the app, then sends you back. Your name shows in the header, the basemap l
 
 Tests and screenshots don't sign in, don't call the Places service and don't load basemap tiles. In test mode the
 app skips OAuth, shows ten fictional places from `src/data/test-places.json` ("Test Cafe A" and so on, with made-up
-hours and ratings), labels them as test data, draws them on a plain background, and turns animations off, so
+addresses and websites), labels them as test data, draws them on a plain background, and turns animations off, so
 screenshots match from run to run.
 
 - `pnpm dev --mode test` or `pnpm preview:test` (which builds first) turn it on with `VITE_TEST_MODE=1` from `.env.test`.
@@ -164,8 +173,7 @@ Before the first `pnpm test:e2e`, install Playwright's browser: `pnpm exec playw
 | `show/` | factory-foreman show scripts, added by slices |
 
 Key elements carry a `data-testid`: `place-list`, `place-item`, `list-notice`, `map`, `data-attribution`,
-`details`, `details-category`, `details-address`, `details-hours`, `details-rating`, `details-price`,
-`details-website`, `details-error`, `auth`, `auth-error`, `sign-in`, `sign-out`, `user` and `test-mode`.
+`details`, `details-category`, `details-address`, `details-website`, `details-error`, `auth`, `auth-error`, `sign-in`, `sign-out`, `user` and `test-mode`.
 
 ## Try factory-foreman on it
 

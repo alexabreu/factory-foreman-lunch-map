@@ -59,9 +59,20 @@ describe('livePlaces', () => {
     await expect(livePlaces(() => 'token').nearby()).rejects.toThrow('Service unavailable')
   })
 
+  it('fetches a place’s details once per session, and again after a failure', async () => {
+    fetchPlace.mockReset().mockRejectedValueOnce({ message: 'Busy', details: { httpStatus: 503 } })
+    fetchPlace.mockResolvedValue({ placeDetails: { address: { streetAddress: '1 Main St' } } })
+    const source = livePlaces(() => 'token')
+    await expect(source.details('p0')).rejects.toThrow('Busy')
+    expect(await source.details('p0')).toEqual({ address: '1 Main St' })
+    expect(await source.details('p0')).toEqual({ address: '1 Main St' })
+    expect(fetchPlace).toHaveBeenCalledTimes(2)
+    expect(fetchPlace.mock.calls[1]?.[0].props.requestedFields).toEqual(['address', 'contactInfo:website'])
+  })
+
   it('reads place details', async () => {
-    fetchPlace.mockReset().mockResolvedValue({ placeDetails: { address: { streetAddress: '1 Main St' }, rating: { user: 4 } } })
-    expect(await livePlaces(() => 'token').details('p0')).toEqual({ address: '1 Main St', rating: 4 })
+    fetchPlace.mockReset().mockResolvedValue({ placeDetails: { address: { streetAddress: '1 Main St' }, contactInfo: { website: 'https://x.example' } } })
+    expect(await livePlaces(() => 'token').details('p0')).toEqual({ address: '1 Main St', website: 'https://x.example' })
   })
 })
 

@@ -8,8 +8,8 @@ import '@esri/calcite-components/components/calcite-navigation-user'
 import '@esri/calcite-components/components/calcite-notice'
 import '@esri/calcite-components/components/calcite-button'
 import '@esri/calcite-components/components/calcite-chip'
-import { accessToken, canUsePlaces, PLACES_PRIVILEGE, signIn, signOut, startAuth, type AuthState } from './auth'
-import { formatPrice, formatRating, type Place, type PlaceDetails } from './data'
+import { accessToken, canUsePlaces, signIn, signOut, startAuth, type AuthState } from './auth'
+import { webLink, type Place, type PlaceDetails } from './data'
 import { onListSelect, renderList, selectInList } from './list'
 import { setUpMap } from './map'
 import { livePlaces, MissingPlacesPrivilegeError, testPlaces, type PlaceSource } from './places'
@@ -86,7 +86,7 @@ function placeSource(auth: AuthState): PlaceSource | { readonly message: string;
       return { kind: 'info', message: 'Sign in with an ArcGIS Location Platform account to see places near the office.' }
     case 'signed-in':
       if (!canUsePlaces(auth.user)) {
-        return { kind: 'danger', message: `Your ArcGIS account can’t use the Places service: it needs the ${PLACES_PRIVILEGE} privilege.` }
+        return { kind: 'danger', message: new MissingPlacesPrivilegeError().message }
       }
       return livePlaces(accessToken)
   }
@@ -95,15 +95,13 @@ function placeSource(auth: AuthState): PlaceSource | { readonly message: string;
 function detailRows(place: Place, details: PlaceDetails): [string, string, Node | string][] {
   const rows: [string, string, Node | string][] = [['category', 'Category', place.category]]
   if (details.address) rows.push(['address', 'Address', details.address])
-  if (details.hours) rows.push(['hours', 'Hours', details.hours])
-  if (details.rating !== undefined) rows.push(['rating', 'Rating', formatRating(details.rating)])
-  if (details.price !== undefined) rows.push(['price', 'Price', formatPrice(details.price)])
-  if (details.website) {
+  const website = details.website ? webLink(details.website) : undefined
+  if (website) {
     const link = document.createElement('a')
-    link.href = details.website
+    link.href = website.href
     link.target = '_blank'
     link.rel = 'noopener'
-    link.textContent = details.website.replace(/^https?:\/\//, '')
+    link.textContent = website.host + (website.pathname === '/' ? '' : website.pathname)
     rows.push(['website', 'Website', link])
   }
   return rows
@@ -200,6 +198,7 @@ async function start(): Promise<void> {
   list.loading = true
   try {
     places = await source.nearby()
+    if (places.length === 0) showNotice('info', 'No places found within about a mile of the office.')
     renderList(list, places)
     await (await map).showPlaces(places)
   } catch (error) {

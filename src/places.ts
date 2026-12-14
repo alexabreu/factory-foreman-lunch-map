@@ -24,11 +24,15 @@ export const RADIUS_METERS = 1600
 /** The service sends at most 20 places a request, and each request is billed: stop after this many. */
 export const MAX_PLACES = 40
 const PAGE_SIZE = 20
-const DETAIL_FIELDS = ['address', 'hours:openingText', 'rating:user', 'rating:price', 'contactInfo:website']
+// Hours and ratings aren't requested: the service returns them as null for now.
+const DETAIL_FIELDS = ['address', 'contactInfo:website']
 
 export class MissingPlacesPrivilegeError extends Error {
   constructor() {
-    super('Your ArcGIS account can’t use the Places service: it needs the premium:user:places privilege.')
+    super(
+      'Your ArcGIS account can’t use the Places service: it needs the premium:user:places privilege. ' +
+        'Sign in with an ArcGIS Location Platform account that has it.',
+    )
     this.name = 'MissingPlacesPrivilegeError'
   }
 }
@@ -55,6 +59,19 @@ function explain(error: unknown): Error {
  * the Places terms don't allow storing them.
  */
 export function livePlaces(token: () => string): PlaceSource {
+  // Each details request is billed, so a place's details are fetched once per page session, in memory only.
+  const detailsCache = new Map<string, Promise<PlaceDetails>>()
+  async function fetchDetails(id: string): Promise<PlaceDetails> {
+    try {
+      const response = (await fetchPlace(
+        new FetchPlaceParameters({ apiKey: token(), placeId: id, requestedFields: DETAIL_FIELDS }),
+      )) as { placeDetails?: RawPlaceDetails }
+      return toPlaceDetails(response.placeDetails ?? {})
+    } catch (error) {
+      detailsCache.delete(id)
+      throw explain(error)
+    }
+  }
   return {
     async nearby() {
       const places: Place[] = []
@@ -77,15 +94,13 @@ export function livePlaces(token: () => string): PlaceSource {
       }
       return places.slice(0, MAX_PLACES)
     },
-    async details(id) {
-      try {
-        const response = (await fetchPlace(
-          new FetchPlaceParameters({ apiKey: token(), placeId: id, requestedFields: DETAIL_FIELDS }),
-        )) as { placeDetails?: RawPlaceDetails }
-        return toPlaceDetails(response.placeDetails ?? {})
-      } catch (error) {
-        throw explain(error)
+    details(id) {
+      let details = detailsCache.get(id)
+      if (!details) {
+        details = fetchDetails(id)
+        detailsCache.set(id, details)
       }
+      return details
     },
   }
 }

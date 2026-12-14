@@ -3,26 +3,26 @@
 Barebones issues for trying factory-foreman on this app. `node scripts/create-issues.mjs <owner>/<repo>` creates
 them in this order, so the first one is issue 1 on a fresh copy.
 
-## Distance rings at ¼, ½ and 1 mile from the office
+## Show what's within a 5, 10 and 15 minute walk of the office
 
-Show rings around the office at a quarter, half and one mile so people can see how far each place is.
+Shade the areas within a 5, 10 and 15 minute walk of the office, and list only the places inside the one chosen.
 
-## Filter places by distance or category
+## Walk me there
 
-Let people narrow the list and the map to places within a distance or of a category.
+Show the walking route from the office to the selected place on the map, with the minutes it takes and the arrival time.
 
-## Walking time from the office for each place
+## Lunch roulette
 
-Show how many minutes' walk each place is from the office.
+Add a Spin button that picks a random place within your walk, filtered by category.
 
-## Save favorites for the signed-in user
+## My spots
 
-Let a signed-in user mark places as favorites and see them again next time.
+Let a signed-in user save favorites and private notes on places to their ArcGIS account, and mark them on the map.
 
-## Show each place's rating, and let the signed-in user save their own notes
+## Team lunch poll
 
-Show each place's user rating from the Places service, and let a signed-in user keep notes on places in their ArcGIS account.
+Let someone pick 2 or 3 places and share a link where colleagues vote, then show the winner with its walking route.
 
-## Show which places are open now (from Places hours, when available)
+## Where we've been
 
-Mark the places that are open right now, using the opening hours the Places service has for them.
+Show a heat map of past poll winners.

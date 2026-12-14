@@ -39,9 +39,6 @@ test('selecting a place in the list shows its details', async ({ page }) => {
   await expect(details).toHaveJSProperty('heading', cafe.name)
   await expect(page.getByTestId('details-category')).toHaveText(cafe.category)
   await expect(page.getByTestId('details-address')).toHaveText(cafe.details.address!)
-  await expect(page.getByTestId('details-hours')).toHaveText(cafe.details.hours!)
-  await expect(page.getByTestId('details-rating')).toHaveText('4.5 out of 5')
-  await expect(page.getByTestId('details-price')).toHaveText('$')
   await expect(page.getByTestId('details-website')).toHaveText('example.com/test-cafe-a')
 })
 
@@ -50,7 +47,7 @@ test('details leave out what a place does not have', async ({ page }) => {
   await page.getByTestId('place-item').filter({ hasText: 'Test Sandwich Shop J' }).click()
   await expect(page.getByTestId('details-category')).toHaveText('Sandwich Spot')
   await expect(page.getByTestId('details-address')).toHaveCount(0)
-  await expect(page.getByTestId('details-rating')).toHaveCount(0)
+  await expect(page.getByTestId('details-website')).toHaveCount(0)
 })
 
 test('clicking a place on the map selects it', async ({ page }) => {
@@ -60,4 +57,15 @@ test('clicking a place on the map selects it', async ({ page }) => {
 
   await expect(page.getByTestId('details')).toHaveJSProperty('heading', restaurant.name)
   await expect(page.getByTestId('place-item').filter({ hasText: restaurant.name })).toHaveJSProperty('selected', true)
+})
+
+test('test mode never calls the Places service', async ({ page }) => {
+  const placesRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('places-api.arcgis.com')) placesRequests.push(request.url())
+  })
+  await openApp(page)
+  await page.getByTestId('place-item').filter({ hasText: cafe.name }).click()
+  await expect(page.getByTestId('details-address')).toHaveText(cafe.details.address!)
+  expect(placesRequests).toEqual([])
 })
