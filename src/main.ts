@@ -45,6 +45,7 @@ function renderAuth(container: HTMLElement, state: AuthState): void {
       const error = document.createElement('span')
       error.className = 'auth-error'
       error.dataset.testid = 'auth-error'
+      error.setAttribute('role', 'status')
       error.textContent = state.error ?? ''
       button.addEventListener('click', () => {
         error.textContent = ''
