@@ -42,8 +42,17 @@ function renderAuth(container: HTMLElement, state: AuthState): void {
       const button = document.createElement('calcite-button')
       button.textContent = 'Sign in'
       button.dataset.testid = 'sign-in'
-      button.addEventListener('click', signIn)
-      container.replaceChildren(button)
+      const error = document.createElement('span')
+      error.className = 'auth-error'
+      error.dataset.testid = 'auth-error'
+      error.textContent = state.error ?? ''
+      button.addEventListener('click', () => {
+        error.textContent = ''
+        signIn().catch((reason: unknown) => {
+          error.textContent = `Sign-in failed: ${reason instanceof Error ? reason.message : String(reason)}`
+        })
+      })
+      container.replaceChildren(error, button)
       return
     }
     case 'signed-in': {

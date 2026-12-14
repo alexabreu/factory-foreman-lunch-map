@@ -11,7 +11,7 @@ export interface User {
 export type AuthState =
   | { readonly kind: 'test' }
   | { readonly kind: 'not-configured' }
-  | { readonly kind: 'signed-out' }
+  | { readonly kind: 'signed-out'; readonly error?: string }
   | { readonly kind: 'signed-in'; readonly user: User }
 
 const DEFAULT_PORTAL_URL = 'https://www.arcgis.com'
@@ -44,6 +44,10 @@ export async function startAuth(): Promise<AuthState> {
 
   try {
     await identityManager.checkSignInStatus(sharingUrl(oauthInfo))
+  } catch {
+    return { kind: 'signed-out' }
+  }
+  try {
     const portal = new Portal({ url: esriConfig.portalUrl, authMode: 'immediate' })
     await portal.load()
     return {
@@ -51,13 +55,20 @@ export async function startAuth(): Promise<AuthState> {
       user: { fullName: portal.user?.fullName ?? '', username: portal.user?.username ?? '' },
     }
   } catch {
-    return { kind: 'signed-out' }
+    // Signed in, but the account can't be read: sign out rather than half sign in.
+    identityManager.destroyCredentials()
+    return { kind: 'signed-out', error: "Couldn't load your ArcGIS account. Sign in again." }
   }
 }
 
-/** Sends the user to the portal's sign-in page; they come back to this page signed in. */
-export function signIn(): void {
-  if (oauthInfo) void identityManager.getCredential(sharingUrl(oauthInfo))
+/**
+ * Sends the user to the portal's sign-in page; they come back to the app's root page signed in.
+ * The SDK redirects back to the current URL, so start from the root to match the registered redirect URL.
+ */
+export async function signIn(): Promise<void> {
+  if (!oauthInfo) return
+  window.history.replaceState(null, '', '/')
+  await identityManager.getCredential(sharingUrl(oauthInfo))
 }
 
 export function signOut(): void {

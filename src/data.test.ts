@@ -2,7 +2,7 @@ import { describe as group, expect, it } from 'vitest'
 import { describe, findRestaurant, restaurants } from './data'
 
 group('describe', () => {
-  it('shows the tagged cuisine, capitalised', () => {
+  it('shows the tagged cuisine, capitalized', () => {
     expect(describe({ amenity: 'restaurant', cuisine: 'middle eastern' })).toBe('Middle eastern')
   })
 

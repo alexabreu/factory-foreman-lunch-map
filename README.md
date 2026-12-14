@@ -37,8 +37,6 @@ cd <your-copy>
 pnpm install
 ```
 
-`pnpm install` keeps its package store in `.pnpm-store/` inside the project (see `.npmrc`).
-
 ### 4. Create the ArcGIS OAuth app
 
 The app signs you in with OAuth 2.0, so it needs a **Client ID** from OAuth credentials in your ArcGIS account.
@@ -50,10 +48,12 @@ The app signs you in with OAuth 2.0, so it needs a **Client ID** from OAuth cred
 2. Click **Content** > **My content** > **New item**, then **Developer credentials**.
    (No **Developer credentials** tile? Your user type needs to be Creator or higher.)
 3. Choose **OAuth 2.0 credentials** and click **Next**.
-4. Under **Redirect URLs**, add each of these, clicking **Add** after each one:
-   - `http://localhost:5173` (`pnpm dev`)
-   - `http://localhost:4173` (`pnpm preview`)
-   - `http://localhost:5174` (a second dev server)
+4. Under **Redirect URLs**, add each of these exactly, with the trailing slash, clicking **Add** after each one:
+   - `http://localhost:5173/` (`pnpm dev`)
+   - `http://localhost:4173/` (`pnpm preview`)
+   - `http://localhost:5174/` (a second dev server)
+
+   The app always returns from sign-in to its root page, so these three are all it needs.
 5. Under **Application environment**, choose **Browser**, then click **Next**.
 6. If **Privileges** or **Item access** windows appear, click **Skip**. Signing users in doesn't need them.
 7. Give it a **Title** such as `Lunch near the office (local)`, pick a folder, add a tag if you like, and click
@@ -91,11 +91,13 @@ Before you sign in, the map shows the places on a plain background.
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| ArcGIS's sign-in page says the redirect URI is invalid or doesn't match | The page you came from isn't in the credentials' **Redirect URLs** | Add the exact address from your browser's address bar, such as `http://localhost:5173` (try `http://localhost:5173/` too), under the item's **Settings** > **Redirect URLs** |
+| ArcGIS's sign-in page says the redirect URI is invalid or doesn't match | The app's address isn't in the credentials' **Redirect URLs**, or was added without the trailing slash or with another port | On the credentials item, open **Settings** > **Redirect URLs** and add the app's root address with the trailing slash, such as `http://localhost:5173/` |
 | `pnpm dev` stops with "Port 5173 is already in use" | Another dev server holds 5173; the app won't move to a port you haven't registered | Stop the other server, or run `pnpm dev --port 5174`, which you registered in step 4 |
 | The header says "Add VITE_ARCGIS_CLIENT_ID to .env.local" | No Client ID was found when the dev server started | Fill in `.env.local` (step 4.9), then stop and restart `pnpm dev` |
-| Blank map, or places on a plain background after signing in | You're not signed in yet, the account can't use basemaps, or the browser has WebGL turned off | Click **Sign in**; check the browser console for 401 or 403 errors (wrong portal URL or account); check WebGL at [get.webgl.org](https://get.webgl.org) |
-| Sign-in opens nothing, or the browser says a popup was blocked | This app signs in by sending the whole page to ArcGIS, not with a popup. A popup appears only if `popup: true` was set in `src/auth.ts` | Allow popups for localhost, or set `popup: false` again |
+| Your name shows, but the places sit on a plain background with no streets | The basemap didn't load for your account | Open the browser console: a 401 or 403 error means the account can't use basemaps, or `VITE_ARCGIS_PORTAL_URL` points at the wrong portal |
+| The map area stays empty, with no places | The browser can't draw WebGL | Turn on hardware acceleration in the browser settings, and check WebGL at [get.webgl.org](https://get.webgl.org) |
+| The header says "Couldn't load your ArcGIS account. Sign in again." | You signed in, but your portal didn't return your account, so the app signed you out | Check `VITE_ARCGIS_PORTAL_URL`, then sign in again |
+| In headless Chrome (tests, screenshots), the console shows "GPU stall due to ReadPixels" warnings | Chrome draws WebGL in software (SwiftShader) when there's no GPU, and reports the map's pixel reads as slow | Nothing to fix: they're harmless and don't appear with a real GPU. The e2e tests don't check the console for this reason |
 
 ## Test mode
 
@@ -118,7 +120,7 @@ The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.a
 | `pnpm typecheck` | TypeScript, strict |
 | `pnpm lint` | ESLint, no warnings allowed |
 | `pnpm test` | Unit tests (Vitest) |
-| `pnpm test:e2e` | End-to-end tests (Playwright) against the test-mode preview on port 4173; set `E2E_PORT` to use another port |
+| `pnpm test:e2e` | End-to-end tests (Playwright): builds and starts its own test-mode preview on port 4173, which must be free; set `E2E_PORT` to use another port |
 | `pnpm screenshot` | Retakes `docs/screenshot.png` from a running `pnpm preview:test` |
 | `pnpm fetch-restaurants` | Fetches the places again from OpenStreetMap into `src/data/restaurants.json` |
 

@@ -15,9 +15,9 @@ Let people narrow the list and the map to places within a distance or of a cuisi
 
 Show how many minutes' walk each place is from the office.
 
-## Save favourites for the signed-in user
+## Save favorites for the signed-in user
 
-Let a signed-in user mark places as favourites and see them again next time.
+Let a signed-in user mark places as favorites and see them again next time.
 
 ## Rate and note places you've been, saved to your ArcGIS account
 

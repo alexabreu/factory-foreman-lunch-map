@@ -2,6 +2,7 @@ import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
 // 4173 by default, as factory-foreman's preview expects; E2E_PORT moves it when 4173 is taken.
+// The tests always start their own test-mode server, never one that already answers on the port.
 const PORT = Number(process.env.E2E_PORT ?? 4173)
 const URL = `http://localhost:${PORT}`
 
@@ -24,7 +25,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec vite build --mode test && pnpm exec vite preview --mode test --port ${PORT} --strictPort`,
     url: URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 })

@@ -8,7 +8,8 @@
   "checks": {
     "tiers": {
       "slice": [
-        { "name": "types", "run": ["pnpm", "exec", "tsc", "--noEmit"], "when": "changed:src/**" },
+        { "name": "lint", "run": ["pnpm", "exec", "eslint", ".", "--max-warnings", "0"], "when": "always" },
+        { "name": "types", "run": ["pnpm", "exec", "tsc", "--noEmit"], "when": "always" },
         { "name": "unit", "run": ["pnpm", "exec", "vitest", "run"], "when": "changed:src/**" }
       ]
     }
