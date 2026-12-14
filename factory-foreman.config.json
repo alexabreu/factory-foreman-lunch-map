@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tests": {
+    "ac": { "files": ["e2e/**/*.e2e.ts"], "run": ["pnpm", "exec", "playwright", "test"] },
+    "show": { "files": ["show/**/*.json"] }
+  },
+  "evidence": { "reports": ["test-results/**/*.xml"] },
+  "checks": {
+    "tiers": {
+      "slice": [
+        { "name": "types", "run": ["pnpm", "exec", "tsc", "--noEmit"], "when": "changed:src/**" },
+        { "name": "unit", "run": ["pnpm", "exec", "vitest", "run"], "when": "changed:src/**" }
+      ]
+    }
+  },
+  "preview": { "start": ["pnpm", "run", "preview:test"], "url": "http://localhost:4173" }
+}
