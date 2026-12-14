@@ -36,13 +36,13 @@ Esri's terms don't allow storing places, so the app keeps them in memory only an
 page load. It doesn't ask for opening hours or ratings: the Places service returns them empty for now
 ([docs](https://developers.arcgis.com/rest/places/)).
 
-**For the starter issues.** Walk-time areas (issue 1) and walking routes (issues 2 and 5) use Esri's routing
-service with the same sign-in, and need two more privileges on your account:
+**For the starter issues.** Walk-time areas (issues 1 to 3) and walking times and routes (issues 4 to 9) use
+Esri's routing service with the same sign-in, and need two more privileges on your account:
 `premium:user:networkanalysis:servicearea` for service areas and `premium:user:networkanalysis:routing` for routes
 ([Location Platform privileges](https://developers.arcgis.com/documentation/security-and-authentication/reference/privileges/location-platform/)).
 At the [Location Platform prices](https://location.arcgis.com/pricing/), routes are free for the first 20,000 then
 $0.50 per 1,000, and service areas are free for the first 5,000 then $50 per 1,000, so walk-time areas are worth
-computing once per page load, not on every change.
+computing once per page load, not on every change. A walking time for each of 40 places is 40 routes a page load.
 
 ## Set up in 10 minutes
 
