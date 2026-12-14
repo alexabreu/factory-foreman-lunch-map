@@ -19,9 +19,12 @@
 
       <calcite-shell-panel slot="panel-start" width="m">
         <calcite-panel heading="Places to eat" description="Near the office">
+          <calcite-notice id="list-notice" data-testid="list-notice" width="full" hidden>
+            <div slot="message" id="list-message"></div>
+          </calcite-notice>
           <calcite-list
-            id="restaurant-list"
-            data-testid="restaurant-list"
+            id="place-list"
+            data-testid="place-list"
             label="Places to eat"
             selection-mode="single-persist"
             selection-appearance="border"
@@ -30,21 +33,12 @@
       </calcite-shell-panel>
 
       <arcgis-map id="map" data-testid="map">
-        <div slot="bottom-right" class="osm-attribution" data-testid="osm-attribution">
-          Places ©
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
-          contributors, ODbL
-        </div>
+        <div slot="bottom-right" id="data-attribution" class="data-attribution" data-testid="data-attribution" hidden></div>
       </arcgis-map>
 
-      <calcite-shell-panel slot="panel-end" width="s" id="details-shell" hidden>
+      <calcite-shell-panel slot="panel-end" width="m" id="details-shell" hidden>
         <calcite-panel id="details" data-testid="details" closable>
-          <dl class="details">
-            <dt>Cuisine</dt>
-            <dd id="details-cuisine" data-testid="details-cuisine"></dd>
-            <dt>Address</dt>
-            <dd id="details-address" data-testid="details-address"></dd>
-          </dl>
+          <dl id="details-fields" class="details"></dl>
         </calcite-panel>
       </calcite-shell-panel>
     </calcite-shell>

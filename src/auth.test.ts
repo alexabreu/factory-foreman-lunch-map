@@ -5,7 +5,7 @@ vi.mock('@arcgis/core/identity/IdentityManager.js', () => ({ default: {} }))
 vi.mock('@arcgis/core/identity/OAuthInfo.js', () => ({ default: vi.fn() }))
 vi.mock('@arcgis/core/portal/Portal.js', () => ({ default: vi.fn() }))
 
-const { isTestMode, portalUrl } = await import('./auth')
+const { canUsePlaces, isTestMode, portalUrl } = await import('./auth')
 
 describe('isTestMode', () => {
   it('is on when VITE_TEST_MODE is 1', () => {
@@ -31,5 +31,14 @@ describe('portalUrl', () => {
 
   it('drops a trailing slash', () => {
     expect(portalUrl('https://example.maps.arcgis.com/')).toBe('https://example.maps.arcgis.com')
+  })
+})
+
+describe('canUsePlaces', () => {
+  const user = { fullName: 'A', username: 'a' }
+
+  it('needs the premium:user:places privilege', () => {
+    expect(canUsePlaces({ ...user, privileges: ['portal:user:createItem', 'premium:user:places'] })).toBe(true)
+    expect(canUsePlaces({ ...user, privileges: ['portal:user:createItem'] })).toBe(false)
   })
 })

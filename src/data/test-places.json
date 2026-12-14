@@ -1,0 +1,12 @@
+[
+  { "id": "test-a", "name": "Test Cafe A", "category": "Cafe", "lat": 43.6661, "lon": -70.2508, "details": { "address": "1 Test Street, Testville", "hours": "Mon–Fri 7:00–15:00", "rating": 4.5, "price": 1, "website": "https://example.com/test-cafe-a" } },
+  { "id": "test-b", "name": "Test Bar B", "category": "Bar", "lat": 43.6648, "lon": -70.2509, "details": { "address": "2 Test Street, Testville", "hours": "Daily 16:00–23:00", "rating": 4.1, "price": 2 } },
+  { "id": "test-c", "name": "Test Restaurant C", "category": "Restaurant", "lat": 43.6652, "lon": -70.2531, "details": { "address": "3 Test Street, Testville", "hours": "Tue–Sun 11:00–21:00", "rating": 3.8, "price": 3, "website": "https://example.com/test-restaurant-c" } },
+  { "id": "test-d", "name": "Test Bakery D", "category": "Bakery", "lat": 43.6671, "lon": -70.2522, "details": { "address": "4 Test Street, Testville", "hours": "Daily 6:00–13:00", "rating": 4.8, "price": 1 } },
+  { "id": "test-e", "name": "Test Noodle Bar E", "category": "Restaurant", "lat": 43.6638, "lon": -70.2524, "details": { "address": "5 Test Street, Testville", "rating": 4.0, "price": 2 } },
+  { "id": "test-f", "name": "Test Diner F", "category": "Restaurant", "lat": 43.6674, "lon": -70.2496, "details": { "address": "6 Test Street, Testville", "hours": "Daily 7:00–14:00" } },
+  { "id": "test-g", "name": "Test Coffee G", "category": "Coffee Shop", "lat": 43.6632, "lon": -70.2499, "details": { "address": "7 Test Street, Testville", "hours": "Mon–Sat 7:00–17:00", "rating": 4.3, "price": 1, "website": "https://example.com/test-coffee-g" } },
+  { "id": "test-h", "name": "Test Taproom H", "category": "Brewery", "lat": 43.6683, "lon": -70.2540, "details": { "address": "8 Test Street, Testville", "hours": "Wed–Sun 12:00–22:00", "rating": 4.6, "price": 2 } },
+  { "id": "test-i", "name": "Test Pizzeria I", "category": "Pizzeria", "lat": 43.6625, "lon": -70.2540, "details": { "address": "9 Test Street, Testville", "rating": 3.9, "price": 2 } },
+  { "id": "test-j", "name": "Test Sandwich Shop J", "category": "Sandwich Spot", "lat": 43.6660, "lon": -70.2558, "details": {} }
+]

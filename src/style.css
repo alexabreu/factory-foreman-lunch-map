@@ -16,7 +16,7 @@ body {
   color: var(--calcite-color-status-danger);
 }
 
-.osm-attribution {
+.data-attribution {
   padding: 0.125rem 0.375rem;
   background: rgb(255 255 255 / 0.85);
   font: 12px/1.4 var(--calcite-font-family, sans-serif);
@@ -42,4 +42,10 @@ body {
 /* Test mode: no motion, so screenshots match from run to run. */
 .test-mode {
   --calcite-duration-factor: 0;
+}
+
+.details-error {
+  margin: 0 1rem;
+  font-family: var(--calcite-font-family);
+  color: var(--calcite-color-status-danger);
 }

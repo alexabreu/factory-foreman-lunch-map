@@ -6,6 +6,14 @@ import Portal from '@arcgis/core/portal/Portal.js'
 export interface User {
   readonly fullName: string
   readonly username: string
+  readonly privileges: readonly string[]
+}
+
+/** The privilege the Places service needs. */
+export const PLACES_PRIVILEGE = 'premium:user:places'
+
+export function canUsePlaces(user: User): boolean {
+  return user.privileges.includes(PLACES_PRIVILEGE)
 }
 
 export type AuthState =
@@ -52,13 +60,22 @@ export async function startAuth(): Promise<AuthState> {
     await portal.load()
     return {
       kind: 'signed-in',
-      user: { fullName: portal.user?.fullName ?? '', username: portal.user?.username ?? '' },
+      user: {
+        fullName: portal.user?.fullName ?? '',
+        username: portal.user?.username ?? '',
+        privileges: portal.user?.privileges ?? [],
+      },
     }
   } catch {
     // Signed in, but the account can't be read: sign out rather than half sign in.
     identityManager.destroyCredentials()
     return { kind: 'signed-out', error: "Couldn't load your ArcGIS account. Sign in again." }
   }
+}
+
+/** The signed-in user's OAuth token, read fresh for each request. */
+export function accessToken(): string {
+  return (oauthInfo && identityManager.findCredential(sharingUrl(oauthInfo))?.token) ?? ''
 }
 
 /**

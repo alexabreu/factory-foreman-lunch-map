@@ -10,7 +10,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
 await page.goto(url)
 await page.waitForFunction(() => document.querySelector('arcgis-map')?.ready === true)
-await page.getByTestId('restaurant-item').filter({ hasText: 'Baharat' }).click()
+await page.getByTestId('place-item').filter({ hasText: 'Test Cafe A' }).click()
 await page.waitForFunction(() => {
   const map = document.querySelector('arcgis-map')
   return map?.stationary && !map.updating

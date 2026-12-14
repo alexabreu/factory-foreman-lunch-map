@@ -1,0 +1,77 @@
+import { describe, expect, it, vi } from 'vitest'
+
+const { queryPlacesNearPoint, fetchPlace } = vi.hoisted(() => ({ queryPlacesNearPoint: vi.fn(), fetchPlace: vi.fn() }))
+vi.mock('@arcgis/core/rest/places.js', () => ({ queryPlacesNearPoint, fetchPlace }))
+vi.mock('@arcgis/core/rest/support/PlacesQueryParameters.js', () => ({
+  default: class {
+    constructor(readonly props: Record<string, unknown>) {}
+  },
+}))
+vi.mock('@arcgis/core/rest/support/FetchPlaceParameters.js', () => ({
+  default: class {
+    constructor(readonly props: Record<string, unknown>) {}
+  },
+}))
+
+const { livePlaces, MAX_PLACES, MissingPlacesPrivilegeError, testPlaces } = await import('./places')
+
+function page(count: number, next: boolean) {
+  return {
+    results: Array.from({ length: count }, (_, i) => ({ placeId: `p${i}`, name: `P${i}`, location: { x: 0, y: 0 } })),
+    nextQueryParams: next ? { page: 'next' } : null,
+  }
+}
+
+describe('livePlaces', () => {
+  it('pages through results and stops at MAX_PLACES', async () => {
+    queryPlacesNearPoint.mockReset().mockResolvedValue(page(20, true))
+    const places = await livePlaces(() => 'token').nearby()
+    expect(places).toHaveLength(MAX_PLACES)
+    expect(queryPlacesNearPoint).toHaveBeenCalledTimes(MAX_PLACES / 20)
+  })
+
+  it('stops when there is no next page', async () => {
+    queryPlacesNearPoint.mockReset().mockResolvedValue(page(7, false))
+    expect(await livePlaces(() => 'token').nearby()).toHaveLength(7)
+    expect(queryPlacesNearPoint).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends the user token', async () => {
+    queryPlacesNearPoint.mockReset().mockResolvedValue(page(1, false))
+    await livePlaces(() => 'user-token').nearby()
+    expect(queryPlacesNearPoint.mock.calls[0]?.[0].props.apiKey).toBe('user-token')
+  })
+
+  it('explains a 403 as the missing Places privilege', async () => {
+    queryPlacesNearPoint.mockReset().mockRejectedValue(Object.assign(new Error('Forbidden'), { details: { httpStatus: 403 } }))
+    await expect(livePlaces(() => 'token').nearby()).rejects.toBeInstanceOf(MissingPlacesPrivilegeError)
+    fetchPlace.mockReset().mockRejectedValue(Object.assign(new Error('Forbidden'), { details: { httpStatus: 403 } }))
+    await expect(livePlaces(() => 'token').details('p0')).rejects.toBeInstanceOf(MissingPlacesPrivilegeError)
+  })
+
+  it('explains an invalid or expired token', async () => {
+    queryPlacesNearPoint.mockReset().mockRejectedValue({ message: 'Token Invalid.', details: { httpStatus: 498 } })
+    await expect(livePlaces(() => 'token').nearby()).rejects.toThrow(/expired or isn’t valid/)
+  })
+
+  it('turns other SDK errors into Errors with the service message', async () => {
+    queryPlacesNearPoint.mockReset().mockRejectedValue({ message: 'Service unavailable', details: { httpStatus: 503 } })
+    await expect(livePlaces(() => 'token').nearby()).rejects.toThrow('Service unavailable')
+  })
+
+  it('reads place details', async () => {
+    fetchPlace.mockReset().mockResolvedValue({ placeDetails: { address: { streetAddress: '1 Main St' }, rating: { user: 4 } } })
+    expect(await livePlaces(() => 'token').details('p0')).toEqual({ address: '1 Main St', rating: 4 })
+  })
+})
+
+describe('testPlaces', () => {
+  it('lists fixture places without their details, and finds details by id', async () => {
+    const source = testPlaces()
+    const [first] = await source.nearby()
+    expect(first).toBeDefined()
+    expect(first).not.toHaveProperty('details')
+    expect(await source.details(first?.id ?? '')).toHaveProperty('address')
+    expect(await source.details('missing')).toEqual({})
+  })
+})

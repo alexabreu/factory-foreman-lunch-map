@@ -5,19 +5,27 @@ import '@esri/calcite-components/components/calcite-panel'
 import '@esri/calcite-components/components/calcite-navigation'
 import '@esri/calcite-components/components/calcite-navigation-logo'
 import '@esri/calcite-components/components/calcite-navigation-user'
+import '@esri/calcite-components/components/calcite-notice'
 import '@esri/calcite-components/components/calcite-button'
 import '@esri/calcite-components/components/calcite-chip'
-import { signIn, signOut, startAuth, type AuthState } from './auth'
-import { describe, findRestaurant, restaurants } from './data'
-import { renderList, selectInList } from './list'
+import { accessToken, canUsePlaces, PLACES_PRIVILEGE, signIn, signOut, startAuth, type AuthState } from './auth'
+import { formatPrice, formatRating, type Place, type PlaceDetails } from './data'
+import { onListSelect, renderList, selectInList } from './list'
 import { setUpMap } from './map'
+import { livePlaces, MissingPlacesPrivilegeError, testPlaces, type PlaceSource } from './places'
 
 const BASEMAP = 'arcgis/navigation'
+const PLACES_ATTRIBUTION = 'Places: Esri, © Foursquare Labs, Inc.'
+const TEST_ATTRIBUTION = 'Test data: fictional places'
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id)
   if (!element) throw new Error(`#${id} is missing from index.html`)
   return element as T
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 function renderAuth(container: HTMLElement, state: AuthState): void {
@@ -31,11 +39,7 @@ function renderAuth(container: HTMLElement, state: AuthState): void {
       return
     }
     case 'not-configured': {
-      const chip = document.createElement('calcite-chip')
-      chip.kind = 'inverse'
-      chip.label = 'Sign-in not set up'
-      chip.textContent = 'Add VITE_ARCGIS_CLIENT_ID to .env.local'
-      container.replaceChildren(chip)
+      container.replaceChildren()
       return
     }
     case 'signed-out': {
@@ -50,7 +54,7 @@ function renderAuth(container: HTMLElement, state: AuthState): void {
       button.addEventListener('click', () => {
         error.textContent = ''
         signIn().catch((reason: unknown) => {
-          error.textContent = `Sign-in failed: ${reason instanceof Error ? reason.message : String(reason)}`
+          error.textContent = `Sign-in failed: ${errorMessage(reason)}`
         })
       })
       container.replaceChildren(error, button)
@@ -71,45 +75,141 @@ function renderAuth(container: HTMLElement, state: AuthState): void {
   }
 }
 
+/** Where places come from in this state, or a message saying why there are none. */
+function placeSource(auth: AuthState): PlaceSource | { readonly message: string; readonly kind: 'info' | 'danger' } {
+  switch (auth.kind) {
+    case 'test':
+      return testPlaces()
+    case 'not-configured':
+      return { kind: 'danger', message: 'Sign-in isn’t set up: add VITE_ARCGIS_CLIENT_ID to .env.local and restart the dev server.' }
+    case 'signed-out':
+      return { kind: 'info', message: 'Sign in with an ArcGIS Location Platform account to see places near the office.' }
+    case 'signed-in':
+      if (!canUsePlaces(auth.user)) {
+        return { kind: 'danger', message: `Your ArcGIS account can’t use the Places service: it needs the ${PLACES_PRIVILEGE} privilege.` }
+      }
+      return livePlaces(accessToken)
+  }
+}
+
+function detailRows(place: Place, details: PlaceDetails): [string, string, Node | string][] {
+  const rows: [string, string, Node | string][] = [['category', 'Category', place.category]]
+  if (details.address) rows.push(['address', 'Address', details.address])
+  if (details.hours) rows.push(['hours', 'Hours', details.hours])
+  if (details.rating !== undefined) rows.push(['rating', 'Rating', formatRating(details.rating)])
+  if (details.price !== undefined) rows.push(['price', 'Price', formatPrice(details.price)])
+  if (details.website) {
+    const link = document.createElement('a')
+    link.href = details.website
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = details.website.replace(/^https?:\/\//, '')
+    rows.push(['website', 'Website', link])
+  }
+  return rows
+}
+
 async function start(): Promise<void> {
-  const list = byId<HTMLCalciteListElement>('restaurant-list')
+  const list = byId<HTMLCalciteListElement>('place-list')
+  const notice = byId<HTMLCalciteNoticeElement>('list-notice')
+  const noticeMessage = byId('list-message')
+  const attribution = byId('data-attribution')
   const detailsShell = byId<HTMLCalciteShellPanelElement>('details-shell')
   const details = byId<HTMLCalcitePanelElement>('details')
-  const cuisine = byId('details-cuisine')
-  const address = byId('details-address')
+  const fields = byId('details-fields')
   const auth = await startAuth()
   const testMode = auth.kind === 'test'
   document.body.classList.toggle('test-mode', testMode)
   renderAuth(byId('auth'), auth)
 
-  function showDetails(osmId: string): void {
-    const place = findRestaurant(osmId)
+  function showNotice(kind: 'info' | 'danger', message: string): void {
+    notice.kind = kind
+    notice.icon = true
+    notice.open = true
+    notice.hidden = false
+    noticeMessage.textContent = message
+  }
+
+  const map = setUpMap(byId<HTMLArcgisMapElement>('map'), {
+    basemap: auth.kind === 'signed-in' ? BASEMAP : undefined,
+    animate: !testMode,
+    onSelect: (id) => select(id),
+  })
+
+  const sourceOrReason = placeSource(auth)
+  if (!('nearby' in sourceOrReason)) {
+    showNotice(sourceOrReason.kind, sourceOrReason.message)
+    return
+  }
+  const source: PlaceSource = sourceOrReason
+
+  let places: readonly Place[] = []
+  let current: string | undefined
+
+  function showDetails(place: Place, placeDetails: PlaceDetails): void {
+    fields.replaceChildren(
+      ...detailRows(place, placeDetails).flatMap(([key, label, value]) => {
+        const term = document.createElement('dt')
+        term.textContent = label
+        const description = document.createElement('dd')
+        description.dataset.testid = `details-${key}`
+        description.append(value)
+        return [term, description]
+      }),
+    )
+  }
+
+  async function select(id: string): Promise<void> {
+    const place = places.find((candidate) => candidate.id === id)
     if (!place) return
+    current = id
+    selectInList(list, id)
+    void map.then((controller) => controller.select(id))
     details.heading = place.name
-    cuisine.textContent = describe(place)
-    address.textContent = place.address ?? 'Not tagged in OpenStreetMap'
     details.closed = false
     detailsShell.hidden = false
+    showDetails(place, {})
+    details.loading = true
+    try {
+      const placeDetails = await source.details(id)
+      if (current === id) showDetails(place, placeDetails)
+    } catch (error) {
+      if (current !== id) return
+      const message = document.createElement('p')
+      message.className = 'details-error'
+      message.dataset.testid = 'details-error'
+      message.textContent = `Couldn’t load the details: ${errorMessage(error)}`
+      fields.append(message)
+    } finally {
+      if (current === id) details.loading = false
+    }
   }
 
   details.addEventListener('calcitePanelClose', () => {
+    current = undefined
     detailsShell.hidden = true
     selectInList(list, undefined)
     void map.then((controller) => controller.clearSelection())
   })
+  onListSelect(list, (id) => void select(id))
 
-  const select = (osmId: string): void => {
-    selectInList(list, osmId)
-    showDetails(osmId)
-    void map.then((controller) => controller.select(osmId))
+  if (testMode) showNotice('info', 'Test data: these places are fictional.')
+  attribution.textContent = testMode ? TEST_ATTRIBUTION : PLACES_ATTRIBUTION
+  attribution.hidden = false
+
+  list.loading = true
+  try {
+    places = await source.nearby()
+    renderList(list, places)
+    await (await map).showPlaces(places)
+  } catch (error) {
+    showNotice(
+      'danger',
+      error instanceof MissingPlacesPrivilegeError ? error.message : `Couldn’t load places: ${errorMessage(error)}`,
+    )
+  } finally {
+    list.loading = false
   }
-
-  renderList(list, restaurants, select)
-  const map = setUpMap(byId<HTMLArcgisMapElement>('map'), restaurants, {
-    basemap: auth.kind === 'signed-in' ? BASEMAP : undefined,
-    animate: !testMode,
-    onSelect: select,
-  })
 }
 
 void start()
