@@ -1,0 +1,40 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+#auth {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+}
+
+.osm-attribution {
+  padding: 0.125rem 0.375rem;
+  background: rgb(255 255 255 / 0.85);
+  font: 12px/1.4 var(--calcite-font-family, sans-serif);
+  color: var(--calcite-color-text-2);
+}
+
+.details {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-family: var(--calcite-font-family);
+}
+
+.details dt {
+  font-size: var(--calcite-font-size--1);
+  color: var(--calcite-color-text-3);
+}
+
+.details dd {
+  margin: 0 0 0.75rem;
+  color: var(--calcite-color-text-1);
+}
+
+/* Test mode: no motion, so screenshots match from run to run. */
+.test-mode {
+  --calcite-duration-factor: 0;
+}

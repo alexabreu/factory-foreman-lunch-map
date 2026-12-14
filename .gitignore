@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.pnpm-store/
+.npm-cache/
+test-results/
+playwright-report/
+.env.local
+.env.*.local
+.eslintcache
+*.tsbuildinfo
+.DS_Store
+.factory-foreman/

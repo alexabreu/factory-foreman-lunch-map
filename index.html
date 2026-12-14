@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lunch near the office</title>
+  </head>
+  <body>
+    <calcite-shell>
+      <calcite-navigation slot="header">
+        <calcite-navigation-logo
+          slot="logo"
+          heading="Lunch near the office"
+          description="75 Washington Ave, Portland, Maine"
+          icon="map-pin"
+        ></calcite-navigation-logo>
+        <div slot="user" id="auth" class="auth" data-testid="auth"></div>
+      </calcite-navigation>
+
+      <calcite-shell-panel slot="panel-start" width="m">
+        <calcite-panel heading="Places to eat" description="Within about a mile">
+          <calcite-list
+            id="restaurant-list"
+            data-testid="restaurant-list"
+            label="Places to eat"
+            selection-mode="single-persist"
+            selection-appearance="border"
+          ></calcite-list>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <arcgis-map id="map" data-testid="map">
+        <div slot="bottom-right" class="osm-attribution" data-testid="osm-attribution">
+          Places ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+          contributors, ODbL
+        </div>
+      </arcgis-map>
+
+      <calcite-shell-panel slot="panel-end" width="s" id="details-shell" hidden>
+        <calcite-panel id="details" data-testid="details" closable>
+          <dl class="details">
+            <dt>Cuisine</dt>
+            <dd id="details-cuisine" data-testid="details-cuisine"></dd>
+            <dt>Address</dt>
+            <dd id="details-address" data-testid="details-address"></dd>
+          </dl>
+        </calcite-panel>
+      </calcite-shell-panel>
+    </calcite-shell>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

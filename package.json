@@ -1,0 +1,44 @@
+{
+  "name": "lunch-near-the-office",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A small ArcGIS map of places to eat near the office, for trying factory-foreman",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "preview:test": "vite build --mode test && vite preview --mode test --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "fetch-restaurants": "node scripts/fetch-restaurants.mjs",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "dependencies": {
+    "@arcgis/core": "5.2.13",
+    "@arcgis/map-components": "5.2.13",
+    "@esri/calcite-components": "5.2.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@10.33.4",
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "@vaadin/vaadin-usage-statistics"
+    ]
+  }
+}
