@@ -11,6 +11,7 @@ export interface User {
 
 /** The privilege the Places service needs. */
 export const PLACES_PRIVILEGE = 'premium:user:places'
+export const WALK_AREA_PRIVILEGE = 'premium:user:networkanalysis:servicearea'
 
 export function canUsePlaces(user: User): boolean {
   return user.privileges.includes(PLACES_PRIVILEGE)
@@ -41,7 +42,10 @@ function sharingUrl(info: OAuthInfo): string {
 
 /** Registers the OAuth app and finds out whether the user is already signed in. */
 export async function startAuth(): Promise<AuthState> {
-  if (isTestMode(import.meta.env.VITE_TEST_MODE, window.location.search)) return { kind: 'test' }
+  if (isTestMode(import.meta.env.VITE_TEST_MODE, window.location.search)) {
+    if (new URLSearchParams(window.location.search).get('signedOut') === '1') return { kind: 'signed-out' }
+    return { kind: 'test' }
+  }
 
   const appId = import.meta.env.VITE_ARCGIS_CLIENT_ID?.trim()
   if (!appId) return { kind: 'not-configured' }

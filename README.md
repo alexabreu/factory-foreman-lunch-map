@@ -10,7 +10,9 @@ for [factory-foreman](https://github.com/alexabreu/factory-foreman): deliberatel
   bars and more within about a mile (1,600 m) of the office, the nearest 40.
 - Click a place in the list or on the map to select it, zoom to it and see its category, address and website,
   whichever the service has.
-- Sign in with your ArcGIS account. The basemap and the places load under your account. No API key.
+- Teal shading shows where you can walk from the office in five minutes. The list still includes
+  restaurants outside the area. The shading is visual only.
+- Sign in with your ArcGIS account to load the basemap, restaurants and walk area. No API key.
 
 Built with Vite, TypeScript, the [ArcGIS Maps SDK for JavaScript](https://developers.arcgis.com/javascript/latest/)
 map components and [Calcite](https://developers.arcgis.com/calcite-design-system/).
@@ -36,9 +38,13 @@ Esri's terms don't allow storing places, so the app keeps them in memory only an
 page load. It doesn't ask for opening hours or ratings: the Places service returns them empty for now
 ([docs](https://developers.arcgis.com/rest/places/)).
 
-**For the starter issues.** Walk-time areas (issues 1 to 3) and walking times and routes (issues 4 to 9) use
-Esri's routing service with the same sign-in, and need two more privileges on your account:
-`premium:user:networkanalysis:servicearea` for service areas and `premium:user:networkanalysis:routing` for routes
+**For the walk area**, your account needs `premium:user:networkanalysis:servicearea`.
+Places and the walk area load independently. With only one privilege, you can still use that feature.
+The app calculates the walk area once per signed-in page load with access. Panning, zooming and
+selecting places reuse that result. If the service fails or takes over 20 seconds, the app shows a
+notice and leaves restaurants usable. Reload to try again.
+
+Future walking routes would also need `premium:user:networkanalysis:routing`
 ([Location Platform privileges](https://developers.arcgis.com/documentation/security-and-authentication/reference/privileges/location-platform/)).
 At the [Location Platform prices](https://location.arcgis.com/pricing/), routes are free for the first 20,000 then
 $0.50 per 1,000, and service areas are free for the first 5,000 then $50 per 1,000, so walk-time areas are worth
@@ -156,6 +162,11 @@ screenshots match from run to run.
 - `pnpm dev --mode test` or `pnpm preview:test` (which builds first) turn it on with `VITE_TEST_MODE=1` from `.env.test`.
 - Adding `?test` to any URL turns it on for that page, such as `https://localhost:7173/?test`. Remove `?test` to sign in.
 
+Test mode draws a fixed sample walk area. Try `?test&walkArea=no-access` or `?test&walkArea=unavailable`
+for the two warnings, or `?test&signedOut=1` for the signed-out view. With `?test&walkArea=hold`,
+`window.releaseWalkArea()` reveals the sample. The `service` and `service-fail` modes use a local
+endpoint intercepted by Playwright. Neither falls back to Esri.
+
 The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.arcgis.com`) in test mode.
 
 ## Scripts
@@ -182,6 +193,7 @@ Before the first `pnpm test:e2e`, install Playwright's browser: `pnpm exec playw
 | --- | --- |
 | `src/data.ts` | The office, the place and details types, how service results and test places become them |
 | `src/places.ts` | Where places come from: the live Places service or the test fixture |
+| `src/walk-area.ts` | Walking mode lookup, service area calculation, timeout and test fixtures |
 | `src/map.ts` | The map, its markers, clicks and zooming to a place |
 | `src/list.ts` | The list of places |
 | `src/auth.ts` | Test mode, OAuth sign-in and sign-out, the signed-in user and their Places privilege |
@@ -189,7 +201,7 @@ Before the first `pnpm test:e2e`, install Playwright's browser: `pnpm exec playw
 | `e2e/` | Playwright tests, `*.e2e.ts` |
 | `show/` | factory-foreman show scripts, added by slices |
 
-Key elements carry a `data-testid`: `place-list`, `place-item`, `list-notice`, `map`, `data-attribution`,
+Key elements carry a `data-testid`: `place-list`, `place-item`, `list-notice`, `map`, `walk-legend`, `walk-notice`, `data-attribution`,
 `details`, `details-category`, `details-address`, `details-website`, `details-error`, `auth`, `auth-error`, `sign-in`, `sign-out`, `user` and `test-mode`.
 
 ## Try factory-foreman on it
