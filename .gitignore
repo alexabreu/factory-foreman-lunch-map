@@ -3,6 +3,7 @@ dist/
 test-results/
 playwright-report/
 .env.local
+.local-https/
 .env.*.local
 .eslintcache
 *.tsbuildinfo

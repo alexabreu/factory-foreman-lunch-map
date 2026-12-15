@@ -81,7 +81,7 @@ function placeSource(auth: AuthState): PlaceSource | { readonly message: string;
     case 'test':
       return testPlaces()
     case 'not-configured':
-      return { kind: 'danger', message: 'Sign-in isn’t set up: add VITE_ARCGIS_CLIENT_ID to .env.local and restart the dev server.' }
+      return { kind: 'danger', message: 'Sign-in isn’t set up. Check VITE_ARCGIS_CLIENT_ID in your environment and restart the app.' }
     case 'signed-out':
       return { kind: 'info', message: 'Sign in with an ArcGIS Location Platform account to see places near the office.' }
     case 'signed-in':
