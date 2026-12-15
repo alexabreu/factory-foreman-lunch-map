@@ -19,6 +19,9 @@
 
       <calcite-shell-panel slot="panel-start" width="m">
         <calcite-panel heading="Places to eat" description="Near the office">
+          <calcite-notice id="walk-notice" data-testid="walk-notice" width="full" kind="warning" icon hidden>
+            <div slot="message" id="walk-message" role="status"></div>
+          </calcite-notice>
           <calcite-notice id="list-notice" data-testid="list-notice" width="full" hidden>
             <div slot="message" id="list-message"></div>
           </calcite-notice>
