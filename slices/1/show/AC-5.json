@@ -1,0 +1,6 @@
+{
+  "ac": "AC-5",
+  "says": "Orange restaurant dots appear above the teal shading and look the same inside and outside the area.",
+  "url": "/?test",
+  "steps": [{ "wait": "walk-legend" }, { "wait": 1500 }]
+}

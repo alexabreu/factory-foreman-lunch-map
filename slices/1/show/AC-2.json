@@ -1,0 +1,6 @@
+{
+  "ac": "AC-2",
+  "says": "The bottom-left legend reads “5-minute walk” beside a swatch matching the translucent teal area and its darker outline.",
+  "url": "/?test",
+  "steps": [{ "wait": "walk-legend" }]
+}
