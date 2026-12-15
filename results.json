@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "batch": "06b1d3214844cb19ecf454047bb0313041979609",
+  "actor": "alexabreu",
+  "run": "https://github.com/alexabreu/factory-foreman/actions/runs/49664160768",
+  "results": [
+    {
+      "op": "feature-pr",
+      "pr": 20,
+      "base": "main",
+      "opened": true
+    }
+  ]
+}
