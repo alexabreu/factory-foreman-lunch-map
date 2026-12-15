@@ -21,10 +21,13 @@ it('stops before solving when Walking Time is missing', async () => {
   expect(solve).not.toHaveBeenCalled()
 })
 
-it('rejects a polygon with no rings', async () => {
+it('requests travel from the office and rejects a polygon with no rings', async () => {
   lookup.mockResolvedValue(walking)
   solve.mockResolvedValue({ serviceAreaPolygons: { features: [{ geometry: { type: 'polygon', rings: [] } }] } })
   await expect(service.area()).rejects.toThrow('Missing walk area')
+  expect(solve.mock.calls[0]?.[1].toJSON()).toMatchObject({
+    travelDirection: 'esriNATravelDirectionFromFacility',
+  })
 })
 
 it('aborts after 20 seconds including lookup and ignores a late polygon', async () => {
