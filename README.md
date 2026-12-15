@@ -76,9 +76,9 @@ The app signs you in with OAuth 2.0, so it needs a **Client ID** from OAuth cred
 2. Click **Content** > **My content** > **New item**, then **Developer credentials**.
 3. Choose **OAuth 2.0 credentials** and click **Next**.
 4. Under **Redirect URLs**, add each of these exactly, with the trailing slash, clicking **Add** after each one:
-   - `http://localhost:5173/` (`pnpm dev`)
-   - `http://localhost:4173/` (`pnpm preview`)
-   - `http://localhost:5174/` (a second dev server)
+   - `https://localhost:7173/` (development)
+   - `https://localhost:7174/` (second development server)
+   - `https://localhost:7175/` (production build preview)
 
    The app always returns from sign-in to its root page, so these three are all it needs.
 5. Under **Application environment**, choose **Browser**, then click **Next**.
@@ -107,20 +107,35 @@ guide: [Create OAuth credentials for user authentication](https://developers.arc
 
 ### 5. Run it and sign in
 
+Create `.local-https/` in the project root. Put a locally trusted certificate valid for `localhost` in
+`.local-https/cert.pem` and its private key in `.local-https/key.pem`. Git ignores this directory.
+If you already have mkcert set up with a trusted local CA, you can generate the files on a fresh clone with
+
 ```sh
-pnpm dev
+mkdir -p .local-https
+mkcert -key-file .local-https/key.pem -cert-file .local-https/cert.pem localhost
 ```
 
-Open [http://localhost:5173/](http://localhost:5173/) and click **Sign in**. ArcGIS asks you to sign in and to
+Start the HTTPS server with
+
+```sh
+pnpm dev --config vite.https.config.mjs
+```
+
+Open [https://localhost:7173/](https://localhost:7173/) and click **Sign in**. ArcGIS asks you to sign in and to
 allow the app, then sends you back. Your name shows in the header, the basemap loads and the places appear.
 **Sign out** is next to your name.
+
+For a second server on [port 7174](https://localhost:7174/), run `pnpm dev --config vite.https.config.mjs --port 7174`.
+To preview the production build on [port 7175](https://localhost:7175/), run `pnpm build` followed by
+`pnpm preview --config vite.https.config.mjs`.
 
 ### 6. Troubleshooting
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| ArcGIS's sign-in page says the redirect URI is invalid or doesn't match | The app's address isn't in the credentials' **Redirect URLs**, or was added without the trailing slash or with another port | On the credentials item, open **Settings** > **Redirect URLs** and add the app's root address with the trailing slash, such as `http://localhost:5173/` |
-| `pnpm dev` stops with "Port 5173 is already in use" | Another dev server holds 5173; the app won't move to a port you haven't registered | Stop the other server, or run `pnpm dev --port 5174`, which you registered in step 4 |
+| ArcGIS says the redirect URI is invalid or doesn't match | The scheme, host, port or trailing slash differs from the registered URL | Start the HTTPS server from step 5 and check **Settings** > **Redirect URLs** for the exact address, such as `https://localhost:7173/` |
+| Port 7173 is already in use | Another server holds the port | Use `pnpm dev --config vite.https.config.mjs --port 7174` |
 | The list says "Sign-in isn't set up" | No Client ID was found when the dev server started | Fill in `.env.local` (step 4.9), then stop and restart `pnpm dev` |
 | No places are shown, and the list asks you to sign in | Places load only for a signed-in user | Click **Sign in** |
 | The list says "No places found within about a mile of the office" | The Places service found no places in the Dining and Drinking category within 1,600 m | Nothing is wrong with the app; reload later. If you changed the office or the radius in the code, check them |
@@ -139,7 +154,7 @@ addresses and websites), labels them as test data, draws them on a plain backgro
 screenshots match from run to run.
 
 - `pnpm dev --mode test` or `pnpm preview:test` (which builds first) turn it on with `VITE_TEST_MODE=1` from `.env.test`.
-- Adding `?test` to any URL turns it on for that page, such as `http://localhost:5173/?test`.
+- Adding `?test` to any URL turns it on for that page, such as `https://localhost:7173/?test`. Remove `?test` to sign in.
 
 The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.arcgis.com`) in test mode.
 
@@ -147,9 +162,11 @@ The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.a
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Dev server on port 5173 |
+| `pnpm dev --config vite.https.config.mjs` | HTTPS dev server on port 7173 for sign-in |
+| `pnpm dev` | HTTP dev server on port 5173, suitable for `?test` |
 | `pnpm build` | Production build into `dist/` |
-| `pnpm preview` | Serves `dist/` on port 4173 |
+| `pnpm preview --config vite.https.config.mjs` | Serves `dist/` over HTTPS on port 7175 for sign-in |
+| `pnpm preview` | Serves `dist/` over HTTP on port 4173 |
 | `pnpm preview:test` | Builds in test mode and serves it on port 4173 |
 | `pnpm typecheck` | TypeScript, strict |
 | `pnpm lint` | ESLint, no warnings allowed |

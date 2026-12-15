@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "reviewers": {
+    "design": ["software-architect", "ux-designer?visual", "second-opinion"]
+  },
+  "secondOpinion": null,
   "tests": {
     "ac": { "files": ["e2e/**/*.e2e.ts"], "run": ["pnpm", "exec", "playwright", "test"] },
     "show": { "files": ["show/**/*.json"] }
