@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "batch": "5e0cea3d1f6ffc54b6eeef4c635f506645a35597",
+  "actor": "alexabreu",
+  "run": "https://github.com/alexabreu/factory-foreman/actions/runs/49611231107",
+  "results": [
+    {
+      "op": "create-artifact",
+      "artifact": 3
+    }
+  ]
+}
