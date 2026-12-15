@@ -1,0 +1,6 @@
+{
+  "ac": "AC-1",
+  "says": "The office diamond sits inside a translucent teal area with a darker teal outline. The legend labels it 5-minute walk.",
+  "url": "/?test",
+  "steps": [{ "wait": "walk-legend" }]
+}
