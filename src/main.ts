@@ -13,6 +13,7 @@ import { webLink, type Place, type PlaceDetails } from './data'
 import { onListSelect, renderList, selectInList } from './list'
 import { setUpMap } from './map'
 import { livePlaces, MissingPlacesPrivilegeError, testPlaces, type PlaceSource } from './places'
+import { testWalkArea } from './walk-area'
 
 const BASEMAP = 'arcgis/navigation'
 const PLACES_ATTRIBUTION = 'Places: Esri, © Foursquare Labs, Inc.'
@@ -133,6 +134,13 @@ async function start(): Promise<void> {
     animate: !testMode,
     onSelect: (id) => select(id),
   })
+
+  if (testMode) {
+    void Promise.all([map, testWalkArea().area()]).then(([controller, polygon]) => {
+      controller.showWalkArea(polygon)
+      byId('walk-legend').hidden = false
+    })
+  }
 
   const sourceOrReason = placeSource(auth)
   if (!('nearby' in sourceOrReason)) {

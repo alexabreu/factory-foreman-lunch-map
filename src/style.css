@@ -16,6 +16,25 @@ body {
   color: var(--calcite-color-status-danger);
 }
 
+.walk-legend:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  background: var(--calcite-color-foreground-1, white);
+  color: var(--calcite-color-text-1);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+  font: 14px/1.4 var(--calcite-font-family, sans-serif);
+}
+
+.walk-legend::before {
+  content: '';
+  width: 18px;
+  height: 12px;
+  background: rgb(13 148 136 / 18%);
+  border: 2px solid #0f766e;
+}
+
 .data-attribution {
   padding: 0.125rem 0.375rem;
   background: rgb(255 255 255 / 0.85);

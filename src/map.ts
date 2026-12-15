@@ -2,8 +2,11 @@ import '@arcgis/map-components/components/arcgis-map'
 import Graphic from '@arcgis/core/Graphic.js'
 import EsriMap from '@arcgis/core/Map.js'
 import Point from '@arcgis/core/geometry/Point.js'
+import type Polygon from '@arcgis/core/geometry/Polygon.js'
 import SpatialReference from '@arcgis/core/geometry/SpatialReference.js'
 import TileInfo from '@arcgis/core/layers/support/TileInfo.js'
+import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js'
+import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol.js'
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol.js'
 import MapViewConstraints from '@arcgis/core/views/2d/MapViewConstraints.js'
 import ColorBackground from '@arcgis/core/webmap/background/ColorBackground.js'
@@ -17,6 +20,7 @@ export interface MapOptions {
 }
 
 export interface MapController {
+  showWalkArea(polygon: Polygon): void
   showPlaces(places: readonly Place[]): Promise<void>
   select(id: string): Promise<void>
   clearSelection(): void
@@ -47,6 +51,8 @@ export async function setUpMap(element: HTMLArcgisMapElement, { basemap, animate
   element.center = point(OFFICE.lon, OFFICE.lat)
   element.zoom = 15
   await element.viewOnReady()
+  const map = element.map
+  if (!map) throw new Error('ArcGIS finished loading without a map.')
 
   element.graphics.add(new Graphic({ geometry: point(OFFICE.lon, OFFICE.lat), symbol: OFFICE_SYMBOL, attributes: { office: true } }))
 
@@ -63,6 +69,17 @@ export async function setUpMap(element: HTMLArcgisMapElement, { basemap, animate
   const markers = new Map<string, Graphic>()
   let selected: Graphic | undefined
   return {
+    showWalkArea(polygon) {
+      // Map layers draw beneath the office and place markers in view.graphics.
+      const symbol = new SimpleFillSymbol({
+        color: [13, 148, 136, 0.18],
+        outline: { color: '#0f766e', width: '2px' },
+      })
+      map.add(new GraphicsLayer({
+        id: 'walk-area',
+        graphics: [new Graphic({ geometry: polygon, symbol })],
+      }))
+    },
     async showPlaces(places) {
       element.graphics.removeMany([...markers.values()])
       markers.clear()
