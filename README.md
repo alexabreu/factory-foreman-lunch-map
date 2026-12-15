@@ -44,84 +44,58 @@ At the [Location Platform prices](https://location.arcgis.com/pricing/), routes 
 $0.50 per 1,000, and service areas are free for the first 5,000 then $50 per 1,000, so walk-time areas are worth
 computing once per page load, not on every change. A walking time for each of 40 places is 40 routes a page load.
 
-## Set up in 10 minutes
+## Run Lunch Map locally
 
-### 1. Prerequisites
+You need Git, Node.js 24, pnpm 10.33.4 (`npm install -g pnpm@10.33.4`) and
+[an ArcGIS Location Platform account with Places access](#the-account-you-need).
+The team shares one OAuth app. Its public Client ID is in `.env.development`.
+You sign in with your own account. No additional OAuth registration or environment file is needed.
 
-| Tool | Version | Check with |
-| --- | --- | --- |
-| Node.js | 22.12 or later (24 LTS recommended) | `node -v` |
-| pnpm | 10.33.4 | `pnpm -v` (install with `npm install -g pnpm@10.33.4`, or `corepack enable`) |
-| Git | any recent | `git --version` |
-| An ArcGIS Location Platform account | with the Places privilege, see [above](#the-account-you-need) | you can sign in at [location.arcgis.com](https://location.arcgis.com) |
+### 1. Set up trusted HTTPS once per Mac
 
-### 2. Make your copy
-
-On this repository's GitHub page, click **Use this template** > **Create a new repository**, pick an owner and a
-name, and click **Create repository**. Your copy starts with no issues, which matters for factory-foreman below.
-
-### 3. Clone and install
+Skip this step if you already trust your local [mkcert](https://github.com/FiloSottile/mkcert) certificate authority.
+On macOS with Homebrew, run the following commands.
 
 ```sh
-git clone https://github.com/<you>/<your-copy>.git
-cd <your-copy>
-pnpm install
+brew install mkcert
+mkcert -install
 ```
 
-### 4. Create the ArcGIS OAuth app
+The second command asks your computer to trust a local certificate authority. Keep its private key on
+your machine. Lunch Map never changes your trust settings. For other platforms or Firefox, follow
+[mkcert's installation instructions](https://github.com/FiloSottile/mkcert#installation).
+You can also supply a trusted localhost certificate and key as `.local-https/cert.pem` and
+`.local-https/key.pem`, or use [test mode](#test-mode) without HTTPS.
 
-The app signs you in with OAuth 2.0, so it needs a **Client ID** from OAuth credentials in your account.
-
-1. Sign in at [location.arcgis.com](https://location.arcgis.com) and click **My portal**.
-2. Click **Content** > **My content** > **New item**, then **Developer credentials**.
-3. Choose **OAuth 2.0 credentials** and click **Next**.
-4. Under **Redirect URLs**, add each of these exactly, with the trailing slash, clicking **Add** after each one:
-   - `http://localhost:5173/` (`pnpm dev`)
-   - `http://localhost:4173/` (`pnpm preview`)
-   - `http://localhost:5174/` (a second dev server)
-
-   The app always returns from sign-in to its root page, so these three are all it needs.
-5. Under **Application environment**, choose **Browser**, then click **Next**.
-6. If **Privileges** or **Item access** windows appear, click **Skip**. They set what the credentials can do on
-   their own, for API keys and app authentication. When a person signs in, the app works with that person's own
-   privileges, so the Places privilege belongs on your account, not on the credentials.
-7. Give it a **Title** such as `Lunch near the office (local)`, pick a folder, add a tag if you like, and click
-   **Next**. Check the **Summary** and click **Create**.
-8. On the new item's page, scroll to **Credentials** and copy the **Client ID**.
-9. Make your `.env.local` and paste the Client ID into it:
-
-   ```sh
-   cp .env.example .env.local
-   ```
-
-   ```ini
-   VITE_ARCGIS_CLIENT_ID=<your Client ID>
-   VITE_ARCGIS_PORTAL_URL=https://www.arcgis.com
-   ```
-
-   Leave `VITE_ARCGIS_PORTAL_URL` as it is: Location Platform accounts sign in through arcgis.com.
-   `.env.local` is gitignored; never commit it.
-
-To change the redirect URLs later, open the credentials item and go to **Settings** > **Redirect URLs**. Esri's
-guide: [Create OAuth credentials for user authentication](https://developers.arcgis.com/documentation/security-and-authentication/user-authentication/tutorials/create-oauth-credentials-user-auth/location-platform/).
-
-### 5. Run it and sign in
+### 2. Clone the shared repository and start the app
 
 ```sh
+git clone https://github.com/alexabreu/factory-foreman-lunch-map.git
+cd factory-foreman-lunch-map
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:5173/](http://localhost:5173/) and click **Sign in**. ArcGIS asks you to sign in and to
-allow the app, then sends you back. Your name shows in the header, the basemap loads and the places appear.
-**Sign out** is next to your name.
+Open [https://localhost:7173/](https://localhost:7173/) and click **Sign in**. After you authorize Lunch Map,
+your name, the basemap and nearby places should appear. Live requests count toward service usage.
 
-### 6. Troubleshooting
+The first `pnpm dev` generates a localhost certificate and key in the ignored `.local-https/` folder.
+Later runs reuse them. Keep both files local. To start a second server, run `pnpm dev --port 7174`
+and open [https://localhost:7174/](https://localhost:7174/).
+
+The shared ID applies to development only. For a different app, copy `.env.example` to
+`.env.development.local` and enter its public Client ID. This file overrides `.env.development`,
+which in turn overrides `.env.local`. For a production build, configure your deployment's own Client ID
+and registered redirect URL. Never put secrets or access tokens in `VITE_*` variables.
+
+### Troubleshooting
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| ArcGIS's sign-in page says the redirect URI is invalid or doesn't match | The app's address isn't in the credentials' **Redirect URLs**, or was added without the trailing slash or with another port | On the credentials item, open **Settings** > **Redirect URLs** and add the app's root address with the trailing slash, such as `http://localhost:5173/` |
-| `pnpm dev` stops with "Port 5173 is already in use" | Another dev server holds 5173; the app won't move to a port you haven't registered | Stop the other server, or run `pnpm dev --port 5174`, which you registered in step 4 |
-| The list says "Sign-in isn't set up" | No Client ID was found when the dev server started | Fill in `.env.local` (step 4.9), then stop and restart `pnpm dev` |
+| The browser warns about the certificate | Your browser does not trust the issuer or the certificate expired | Check the HTTPS setup above before signing in. If the certificate expired, move `.local-https/` aside and restart `pnpm dev` to regenerate it |
+| ArcGIS rejects the redirect URL | The scheme, host or port differs from the shared app's redirect URL | Open `https://localhost:7173/` or `https://localhost:7174/` |
+| Port 7173 is in use | Another server holds the port | Run `pnpm dev --port 7174` |
+| The list says "Sign-in isn't set up" | The Client ID is missing or empty | Check for empty overrides in your shell or `.env.development.local`, then restart `pnpm dev` |
 | No places are shown, and the list asks you to sign in | Places load only for a signed-in user | Click **Sign in** |
 | The list says "No places found within about a mile of the office" | The Places service found no places in the Dining and Drinking category within 1,600 m | Nothing is wrong with the app; reload later. If you changed the office or the radius in the code, check them |
 | The list says your account "can't use the Places service" and names `premium:user:places` | The account you signed in with lacks the Places privilege, or isn't a Location Platform account | Sign out and sign in with a Location Platform account, or ask your administrator to add the privilege to your role |
@@ -139,7 +113,7 @@ addresses and websites), labels them as test data, draws them on a plain backgro
 screenshots match from run to run.
 
 - `pnpm dev --mode test` or `pnpm preview:test` (which builds first) turn it on with `VITE_TEST_MODE=1` from `.env.test`.
-- Adding `?test` to any URL turns it on for that page, such as `http://localhost:5173/?test`.
+- Adding `?test` to any URL turns it on for that page, such as `https://localhost:7173/?test`.
 
 The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.arcgis.com`) in test mode.
 
@@ -147,7 +121,8 @@ The ArcGIS SDK still loads its translation and icon files from Esri's CDN (`js.a
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Dev server on port 5173 |
+| `pnpm dev` | Live app at `https://localhost:7173/` |
+| `pnpm dev --mode test` | Sample data at `http://localhost:5173/` without mkcert or sign-in |
 | `pnpm build` | Production build into `dist/` |
 | `pnpm preview` | Serves `dist/` on port 4173 |
 | `pnpm preview:test` | Builds in test mode and serves it on port 4173 |
@@ -175,7 +150,27 @@ Before the first `pnpm test:e2e`, install Playwright's browser: `pnpm exec playw
 Key elements carry a `data-testid`: `place-list`, `place-item`, `list-notice`, `map`, `data-attribution`,
 `details`, `details-category`, `details-address`, `details-website`, `details-error`, `auth`, `auth-error`, `sign-in`, `sign-out`, `user` and `test-mode`.
 
-## Try factory-foreman on it
+## Contribute with Factory Foreman
+
+For the shared repo, accept write access to both this repository and
+[the publisher](https://github.com/alexabreu/factory-foreman#using-it). Follow the publisher's setup
+instructions to install the plugin and sign in to GitHub CLI. The GitHub App, configuration and issues
+are already in place. Install [agent-browser](https://github.com/vercel-labs/agent-browser), then run
+these checks in the Lunch Map folder.
+
+```sh
+agent-browser install
+pnpm exec playwright install --only-shell chromium
+factory-foreman start
+```
+
+In Codex, restart the app, trust the Factory Foreman hooks and open a new chat in this folder with
+**Ask for approval** selected. Tell Codex which issue the team assigned you.
+
+### Try Factory Foreman in a separate copy
+
+To experiment independently, use **Use this template** on GitHub to create and clone your own repository.
+Only run the issue creation script in that new repository.
 
 [factory-foreman](https://github.com/alexabreu/factory-foreman) moves a GitHub issue through a reviewed Shape and
 Design to merged slices, with you approving each step. This repo already has its `factory-foreman.config.json`.
