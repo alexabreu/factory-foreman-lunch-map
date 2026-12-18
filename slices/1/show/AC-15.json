@@ -1,0 +1,6 @@
+{
+  "ac": "AC-15",
+  "says": "With the 15-minute area missing, the map shows no walk choices, legend or shading.",
+  "url": "/?test&walkArea=partial",
+  "steps": [{ "wait": "walk-notice" }, { "wait": "map" }, { "wait": 1500 }]
+}

@@ -1,0 +1,6 @@
+{
+  "ac": "AC-16",
+  "says": "When access is denied, the warning advises signing in with an ArcGIS account that has service area access.",
+  "url": "/?test&walkArea=no-access",
+  "steps": [{ "wait": "walk-notice" }, { "wait": "map" }]
+}

@@ -1,0 +1,6 @@
+{
+  "ac": "AC-12",
+  "says": "Above the restaurant list, the warning reads “Walk areas aren’t available right now.”",
+  "url": "/?test&walkArea=unavailable",
+  "steps": [{ "wait": "walk-notice" }, { "wait": "map" }]
+}
