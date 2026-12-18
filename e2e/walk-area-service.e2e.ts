@@ -6,9 +6,9 @@ import sample from '../src/data/test-walk-area.json' with { type: 'json' }
 const x = -70.2515783
 const y = 43.6655646
 const endpoint = '/test/NAServer/ServiceArea_World'
-const unavailable = "The 5-minute walk area isn't available right now."
+const unavailable = /(?:The 5-minute walk area isn't|Walk areas aren’t) available right now\./
 const access = 'Sign in with an ArcGIS account that has service area access.'
-const ring = [
+const ring: [number, number][] = [
   [x - 0.002, y - 0.001],
   [x, y + 0.003],
   [x + 0.004, y - 0.001],
@@ -35,7 +35,7 @@ const driving = {
 }
 const sequence = ['description', 'retrieveTravelModes', 'solveServiceArea']
 
-async function service(page: Page, failure?: 'lookup' | 'denied' | 'unavailable') {
+async function service(page: Page, failure?: 'lookup' | 'denied' | 'unavailable' | 'partial') {
   const calls: string[] = []
   const solves: URLSearchParams[] = []
   await page.route(/\/NAServer\/|\/retrieveTravelModes|\/solveServiceArea/i, async (route) => {
@@ -60,13 +60,19 @@ async function service(page: Page, failure?: 'lookup' | 'denied' | 'unavailable'
       const params = url.searchParams
       new URLSearchParams(request.postData() ?? '').forEach((value, key) => params.set(key, value))
       solves.push(params)
-      if (!failure) {
+      if (!failure || failure === 'partial') {
+        const breaks = failure === 'partial' ? [5, 10] : [5, 15, 10]
         return route.fulfill({
           json: {
             saPolygons: {
               spatialReference: { wkid: 4326 },
               geometryType: 'esriGeometryPolygon',
-              features: [{ geometry: { rings: [ring] }, attributes: { FromBreak: 0, ToBreak: 5 } }],
+              features: breaks.map(minutes => ({
+                geometry: { rings: [minutes === 5 ? ring : ring.map(([lon, lat]) => [
+                  x + (lon - x) * minutes / 5, y + (lat - y) * minutes / 5,
+                ])] },
+                attributes: { FromBreak: 0, ToBreak: minutes },
+              })),
             },
             messages: [],
           },
@@ -180,12 +186,27 @@ test('AC-3: solve requests five minutes of Walking Time from the office', async 
   await expect(page.getByTestId('walk-legend')).toBeVisible()
   expect(calls).toEqual(sequence)
   const params = solves[0]!
-  expect(params.get('defaultBreaks')).toBe('5')
+  expect(params.get('defaultBreaks')?.split(',')).toContain('5')
   expect(JSON.parse(params.get('travelMode')!)).toMatchObject({
     name: walking.name,
     impedanceAttributeName: 'WalkTime',
   })
   expect(JSON.parse(params.get('facilities')!).features).toMatchObject([{ geometry: { x, y } }])
+})
+
+test('AC-15: a solve missing the 15-minute area leaves no partial shading', async ({ page }) => {
+  const { calls, solves } = await service(page, 'partial')
+  await page.goto('/?test&walkArea=service')
+  const notice = page.getByTestId('walk-notice')
+  await expect(notice.or(page.getByTestId('walk-legend')).filter({ visible: true }).first()).toBeVisible()
+  expect(await notice.isVisible()).toBe(true)
+  await expectNotice(page, false)
+  await expect(notice).toContainText('Walk areas aren’t available right now.')
+  expect(calls).toEqual(sequence)
+  const params = solves[0]!
+  expect(params.get('defaultBreaks')).toBe('5,10,15')
+  expect(params.get('splitPolygonsAtBreaks')).toBe('false')
+  expect(params.get('travelDirection')).toBe('esriNATravelDirectionFromFacility')
 })
 
 test('AC-6: an unavailable sample leaves restaurants and a warning', async ({ page }) => {
