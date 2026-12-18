@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "batch": "7ddd130a35ad81b759d827ca067bb31051353215",
+  "actor": "charleelachance",
+  "run": "https://github.com/alexabreu/factory-foreman/actions/runs/50346991716",
+  "results": [
+    {
+      "op": "comment",
+      "id": 7847810232,
+      "url": "https://github.com/alexabreu/factory-foreman-lunch-map/pull/21#issuecomment-7847810232"
+    }
+  ]
+}
