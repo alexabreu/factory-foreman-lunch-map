@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "batch": "38586bc031a4cde56195bcd01b6ae86909268e6d",
+  "actor": "charleelachance",
+  "run": "https://github.com/alexabreu/factory-foreman/actions/runs/50342595640",
+  "results": [
+    {
+      "op": "edit-artifact"
+    }
+  ]
+}
