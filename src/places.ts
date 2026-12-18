@@ -1,6 +1,7 @@
 import { fetchPlace, queryPlacesNearPoint } from '@arcgis/core/rest/places.js'
 import FetchPlaceParameters from '@arcgis/core/rest/support/FetchPlaceParameters.js'
 import PlacesQueryParameters from '@arcgis/core/rest/support/PlacesQueryParameters.js'
+import { httpStatus, serviceError } from './service-error'
 import {
   OFFICE,
   TEST_PLACES,
@@ -37,21 +38,8 @@ export class MissingPlacesPrivilegeError extends Error {
   }
 }
 
-function httpStatus(error: unknown): number | undefined {
-  const details = (error as { details?: { httpStatus?: number } } | null)?.details
-  return details?.httpStatus
-}
-
-/** SDK request errors aren't native Errors; turn them into one with the service's message. */
 function explain(error: unknown): Error {
-  const status = httpStatus(error)
-  if (status === 403) return new MissingPlacesPrivilegeError()
-  if (status === 401 || status === 498 || status === 499) {
-    return new Error('Your ArcGIS sign-in has expired or isn’t valid. Sign out and sign in again.')
-  }
-  if (error instanceof Error) return error
-  const message = (error as { message?: unknown } | null)?.message
-  return new Error(typeof message === 'string' ? message : String(error))
+  return httpStatus(error) === 403 ? new MissingPlacesPrivilegeError() : serviceError(error)
 }
 
 /**

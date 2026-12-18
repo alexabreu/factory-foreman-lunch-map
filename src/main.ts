@@ -8,13 +8,15 @@ import '@esri/calcite-components/components/calcite-navigation-user'
 import '@esri/calcite-components/components/calcite-notice'
 import '@esri/calcite-components/components/calcite-button'
 import '@esri/calcite-components/components/calcite-chip'
-import { accessToken, canUsePlaces, signIn, signOut, startAuth, type AuthState } from './auth'
+import { accessToken, canUsePlaces, signIn, signOut, startAuth, WALK_AREA_PRIVILEGE, type AuthState } from './auth'
 import { webLink, type Place, type PlaceDetails } from './data'
 import { onListSelect, renderList, selectInList } from './list'
 import { setUpMap } from './map'
 import { livePlaces, MissingPlacesPrivilegeError, testPlaces, type PlaceSource } from './places'
+import { liveWalkArea, testWalkArea, walkAreaMode, WalkAccessError, type WalkAreaSource } from './walk-area'
 
 const BASEMAP = 'arcgis/navigation'
+const WALK_SERVICE = 'https://route-api.arcgis.com/arcgis/rest/services/World/ServiceAreas/NAServer/ServiceArea_World'
 const PLACES_ATTRIBUTION = 'Places: Esri, © Foursquare Labs, Inc.'
 const TEST_ATTRIBUTION = 'Test data: fictional places'
 
@@ -92,6 +94,27 @@ function placeSource(auth: AuthState): PlaceSource | { readonly message: string;
   }
 }
 
+function walkAreaSource(auth: AuthState, mode: ReturnType<typeof walkAreaMode>): WalkAreaSource | undefined {
+  if (auth.kind !== 'signed-in' && auth.kind !== 'test') return
+  const privileges = auth.kind === 'signed-in' ? auth.user.privileges : mode === 'no-access' ? [] : [WALK_AREA_PRIVILEGE]
+  if (!privileges.includes(WALK_AREA_PRIVILEGE)) {
+    return { area: async () => { throw new WalkAccessError() } }
+  }
+  if (auth.kind === 'signed-in') return liveWalkArea(accessToken, WALK_SERVICE)
+  if (mode === 'service' || mode === 'service-fail') {
+    return liveWalkArea(() => 'test', location.origin + '/test/NAServer/ServiceArea_World')
+  }
+  return testWalkArea(mode)
+}
+
+function showWalkFailure(error: unknown): void {
+  const notice = byId<HTMLCalciteNoticeElement>('walk-notice')
+  notice.hidden = false
+  notice.open = true
+  const advice = error instanceof WalkAccessError ? ' Sign in with an ArcGIS account that has service area access.' : ''
+  byId('walk-message').textContent = "The 5-minute walk area isn't available right now." + advice
+}
+
 function detailRows(place: Place, details: PlaceDetails): [string, string, Node | string][] {
   const rows: [string, string, Node | string][] = [['category', 'Category', place.category]]
   if (details.address) rows.push(['address', 'Address', details.address])
@@ -133,6 +156,14 @@ async function start(): Promise<void> {
     animate: !testMode,
     onSelect: (id) => select(id),
   })
+
+  const walk = walkAreaSource(auth, walkAreaMode(location.search))
+  if (walk) {
+    void Promise.all([map, walk.area()]).then(([controller, polygon]) => {
+      controller.showWalkArea(polygon)
+      byId('walk-legend').hidden = false
+    }).catch(showWalkFailure)
+  }
 
   const sourceOrReason = placeSource(auth)
   if (!('nearby' in sourceOrReason)) {
