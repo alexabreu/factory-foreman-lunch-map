@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lunch near the office</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#262626;font:14px/1.35 system-ui,sans-serif}
+main{width:960px;height:610px;border:1px solid #bbb;display:grid;grid-template-rows:62px 1fr;grid-template-columns:240px 1fr }
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #c5c5c5}
+header strong,h2{font-weight:550;font-size:16px}small{display:block;color:#555;font-size:12px}
+header span{font-size:28px}header b{margin-left:auto;border:1px solid #ccc;border-radius:20px;padding:6px 12px;background:#f3f3f3;font-size:13px;font-weight:500}
+aside,article{min-width:0;overflow:hidden;background:#fafafa}aside{border-right:1px solid #bbb}article{border-left:1px solid #bbb}
+h2{margin:0;padding:12px;background:white;border-bottom:1px solid #ccc}h2 small{font-weight:400}h2 span{float:right}
+p{margin:0;padding:11px 12px;background:#eee;border:1px solid #bbb;font-size:13px}p.warn{background:#e3e3e3;border-left:4px solid #555}
+ul{list-style:none;margin:0;padding:0}li{background:white;border-bottom:1px solid #ddd;padding:7px 12px}li.chosen{background:#e1e1e1;box-shadow:inset 4px 0 #333}
+section{position:relative;overflow:hidden;background:#f4f4f4}section:before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(0deg,transparent 0 52px,white 52px 57px),repeating-linear-gradient(90deg,transparent 0 88px,white 88px 94px);transform:rotate(-17deg)}
+.area{position:absolute;top:50%;left:50%;width:34%;height:54%;transform:translate(-50%,-50%);background:#767676;clip-path:polygon(1% 47%,15% 31%,13% 17%,40% 2%,59% 10%,72% 24%,88% 22%,99% 46%,90% 61%,77% 67%,59% 96%,35% 98%,16% 79%)}.area:after{content:"";position:absolute;inset:3px;background:#d0d0d0;clip-path:inherit}
+i{position:absolute;background:#666;border:2px solid white;border-radius:50%;width:15px;height:15px;transform:translate(-50%,-50%)}i.office{left:50%;top:50%;background:#222;transform:translate(-50%,-50%) rotate(45deg);border-radius:0;width:19px;height:19px}i.selected{width:22px;height:22px;background:black;outline:2px solid #555}
+footer{position:absolute;bottom:0;right:0;text-align:right;font-size:11px;color:#555;background:#fff;padding:3px 8px}footer div{margin-bottom:8px}
+dl{padding:0 15px}dt{color:#666;margin-top:16px}dd{margin:4px 0}
+
+.walk{position:absolute;bottom:28px;left:13px;display:flex;gap:8px;align-items:flex-start;flex-direction:row}
+.label,.options{background:white;display:flex;align-items:center;height:36px;border:1px solid #787878}
+.label{padding:0 11px;gap:8px}.label:before{content:"";display:block;background:#d0d0d0;width:18px;height:12px;border:2px solid #767676}
+button{height:100%;width:65px;border:0;background:white;color:#222;font:14px system-ui;border-left:1px solid #888}
+button:first-child{border:0}button[aria-checked=true]{font-weight:bold;background:#393939;color:white;}
+</style></head><body><main>
+<header><span aria-hidden="true">▥</span><div><strong>Lunch near the office</strong><small>75 Washington Ave, Portland, Maine</small></div><b>Sign in</b></header>
+<aside><h2>Places to eat<small>Near the office</small></h2>
+
+<p>Sign in with an ArcGIS Location Platform account to see places near the office.</p></aside>
+<section aria-label="Map"><i class="office" aria-label="The office"></i>
+
+<footer>Powered by Esri</footer></section>
+
+</main></body></html>
